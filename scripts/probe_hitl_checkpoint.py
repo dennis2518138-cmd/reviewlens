@@ -12,6 +12,7 @@ import inspect
 import os
 import sqlite3
 import sys
+import tempfile
 import threading
 from pathlib import Path
 from typing import TypedDict
@@ -22,7 +23,7 @@ from langgraph.checkpoint.memory import MemorySaver  # noqa: E402
 from langgraph.graph import END, START, StateGraph  # noqa: E402
 from langgraph.types import Command, interrupt  # noqa: E402
 
-TMP = Path(os.path.expandvars(r"%LOCALAPPDATA%\hermes\cache\scratch"))
+TMP = Path(tempfile.mkdtemp(prefix="reviewlens-probe-"))
 
 
 class ReviewState(TypedDict):
