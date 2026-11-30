@@ -21,3 +21,12 @@ models/
 .idea/
 .DS_Store
 Thumbs.db
+
+# demo 只保留给面试官看的成品（GIF/MP4/截图）；生成过程材料与原始录屏不入库
+demo/raw/
+demo/vo/
+demo/record_demo.py
+demo/build_video.py
+demo/demo_timing.json
+demo/subs.ass
+demo/build_report.json

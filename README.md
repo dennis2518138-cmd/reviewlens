@@ -173,7 +173,7 @@ app/
   main.py         路由、SSE、鉴权、静态挂载
 web/index.html    单文件前端（进度/打字机/审批面板）
 scripts/          索引、评测、探针（见下表）
-demo/             演示视频、GIF、截图与录制脚本
+demo/             演示视频、首屏 GIF 与三张截图
 docs/DEVLOG.md    实测原始记录与踩坑
 ```
 
