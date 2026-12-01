@@ -17,11 +17,12 @@
 默认打容器 8800（部署态）。用 .venv 跑也行，BASE 换成 8799 即可。
 """
 import json
+import os
 import sys
 
 import httpx
 
-BASE = "http://127.0.0.1:8800"
+BASE = os.environ.get("BASE", "http://127.0.0.1:8800")
 FAKE_THREAD = "deadbeef0000"  # 不存在的单号
 
 results = []
