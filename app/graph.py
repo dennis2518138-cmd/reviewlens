@@ -121,7 +121,7 @@ def build_graph(checkpointer=None):
     builder.add_node("topic_analysis", attach(topic_subgraph(), ("sentiment",), "topics"))
     builder.add_node("compare", compare)
     builder.add_node("agent", call_model)
-    builder.add_node("tools", ToolNode(TOOLS))
+    builder.add_node("tools", ToolNode(TOOLS, handle_tool_errors=True))
     builder.add_node("human_review", human_review)
 
     builder.add_edge(START, "retrieve")

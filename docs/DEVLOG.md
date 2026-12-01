@@ -165,3 +165,10 @@ OpenAI 要求 tool_calls 后面必须有配对结果，整条会话都不能再�
 查不到才退回前缀，最后才是「其他」。加了 --catalog-only，不动向量库也能重建这张表。
 
 复测：cross 的 by_category 变成两个真实品类名，worst/best 仍是 None，536 字草稿没有比较词；单品类不变。
+
+补工具调用链路时顺手测了工具失败：ToolNode 默认会把异常直接抛出去，一次超时整条 run 就挂。
+加 handle_tool_errors=True 之后，异常变成 status=error 的 ToolMessage，内容带 "Please fix your mistakes."，
+tool_call_id 还在，模型能接着处理。
+
+本来想在整图上验一次「模型看到错误会怎么办」，试了两个问法它都没调工具——直接说「没有原文可列」。
+这一半没测成，写文档时就按「只验证到 ToolNode 层」记。
