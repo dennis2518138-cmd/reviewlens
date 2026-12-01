@@ -133,3 +133,7 @@ OpenAI 要求 tool_calls 后面必须有配对结果，整条会话都不能再�
 注入 judge_rating 抛 RuntimeError 复测：链路不崩，两个 error 都进 state，
 738 字草稿正常进审批，报告里说了评分维度失败，agent 还自己调工具把数据补上了。
 协议 14 项重跑还是 14/14。
+
+重建镜像之后协议掉到 11/14，三条 500，日志里是 `sqlite3.OperationalError: disk I/O error`。
+原因是我本机 8799 那个开发实例还开着，和容器写同一个 checkpoints.db，跨 VM 的文件锁打架。
+关掉本机实例、重启容器，14/14 回来了。这条写进 README 的已知限制了，两边只能跑一个。
