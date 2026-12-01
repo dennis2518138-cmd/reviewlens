@@ -1,21 +1,3 @@
-"""D9 第③步：协议/入参回归（零 LLM，全打在会被『进图之前』拒绝的路径上）。
-
-目标：把 D2/D7 踩过的坑固化成一条可重跑的清单，以后改 main.py 不怕回归。
-
-关键约束（来自项目记忆，逐条断言）：
-  1. 空/空白/单字问题 → 422，且发生在开流之前（所以 /chat/stream 的 422 响应头必须是
-     application/json，而不是 text/event-stream——这是"校验前置于 SSE"的硬判据）。
-  2. 非法 decision → 422，同样先于 SSE。
-  3. 已结束/不存在的单号审批 → 409（不是静默开一条空流）。
-  4. 路由顺序：/review/stream 不能被 /review/{thread_id} 抢走（{thread_id} 能匹配字符串
-     "stream"）。判据 = 打 /review/stream 得到 409（流端点的 pending 校验）而不是 200
-     （若被抢，会当成 thread_id="stream" 的状态查询返回 200 JSON）。
-  5. /review（JSON）与 /review/stream（SSE）两条路径的校验规则必须一致：同样的非法
-     decision 都得 422、同样的不存在单号都得 409。
-  6. /health 不依赖模型/库，必须 200；/ 静态挂载必须 200 text/html。
-
-默认打容器 8800（部署态）。用 .venv 跑也行，BASE 换成 8799 即可。
-"""
 import json
 import os
 import sys

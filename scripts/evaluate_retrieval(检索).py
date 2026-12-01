@@ -1,15 +1,3 @@
-"""D9 第①步：检索质量的『同源 vs 非同源』两栏评测。
-
-口径与 scripts/check_retrieval.py 完全一致：
-  - 运行时只走 app.rag.search；gold / dimensions 只在本离线脚本里读，绝不进运行时路径。
-  - 相关 = expect_dim ∈ gold[review_id]["dimensions"]。
-
-两个套件分开统计，禁止合并成一个总数：
-  - 同源 SOURCE：查询词本身就是词表里的词（老 6 组，复现 README 的 6/6）。
-  - 非同源 PARAPHRASE：口语/比喻/场景描述，且经 assert 保证不碰对应维度词表。
-
-指标：hit@1 / hit@3 / MRR。MRR 取「第一条相关结果的名次」的倒数（第1=1.0,第2=0.5,第3≈0.33,top3 内无=0），再对全部查询求均值。
-"""
 import json
 import sys
 from pathlib import Path

@@ -1,17 +1,3 @@
-"""D9 第④步：端到端真跑 5 次取中位数（改掉 README 里"样本 n=1"那句）。
-
-口径：
-  - 同一个问题连跑 5 次（测同一负载的方差，不是测不同负载）。
-  - 每次走完整闭环：/chat/stream 提问 → 拿到草稿 → /review/stream approve 发布。
-    approve 不重跑模型（实测 0 段 delta），所以真正的 LLM 成本在提问那半段。
-  - 记录每个节点的到达时刻：这既是"进度事件"的验收，也是【冷启动判据】的数据源——
-    第 1 次的 retrieve 若明显慢于第 2~5 次，说明那笔开销是 94MB ONNX 首次加载
-    （get_embedder 是 lru_cache，一个进程只有一次），而不是 Docker 网络慢。
-  - 首字延迟取『撰写报告』节点到达 ~ 第一段 assistant.delta 之间，与 D7 的口径一致。
-
-⚠️ 一个必须写进结论的局限：同一问题连跑 5 次，DeepSeek 侧可能有 prompt cache，
-   方差的"下限"会偏乐观。这里只报"同一负载 5 次的中位数与区间"，不许写成"稳定 X 秒"。
-"""
 import json
 import statistics
 import sys

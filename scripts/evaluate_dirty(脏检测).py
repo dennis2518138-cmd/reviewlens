@@ -1,12 +1,3 @@
-"""D9 第②步：脏数据检测评测（零 LLM，210 条全量）。
-
-既定口径（README / 记忆铁律，禁止合并成单一召回率）：脏样本分两栏报——
-  A 格式类 = 规则可达（junk_reason 的 5 类），按 gold is_dirty 算 recall，并查清洗是否误杀干净样本；
-  B 重复类 = dedupe，按【文本分组】计分（不能按 review_id 对齐 gold，否则删原件会误报假阳性）；
-  C 语义矛盾类 = 评分与文本情感相反，规则【本就不负责】，单独报 X/N，绝不并进 A 的召回率。
-
-运行时只读离线数据，绝不碰 gold 以外的标注；gold 只在本脚本读。
-"""
 import json
 import sys
 from collections import Counter, defaultdict
