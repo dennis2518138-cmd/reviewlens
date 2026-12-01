@@ -42,7 +42,12 @@ def fetch_rating(state: AnalysisState) -> dict:
 def judge_rating(state: AnalysisState) -> dict:
     s = state.get("sentiment") or {}
     data = s.get("rating_raw") or {}
-    ins = _judge(last_question(state), {"评分分布": data})
+    cats = {k: category_of(k) for k in data}
+    multi = len(set(cats.values())) > 1
+    facts = {"评分分布": data}
+    if multi:
+        facts["品类"] = cats          # 不给标签，模型没法做组内排序，只会说"数据不足"
+    ins = _judge(last_question(state), facts, CATEGORY_RULE if multi else "")
     return {"sentiment": {"rating": data,
                           "rating_finding": ins.finding,
                           "rating_numbers": ins.numbers}}
@@ -70,7 +75,12 @@ def fetch_topics(state: AnalysisState) -> dict:
 def judge_topics(state: AnalysisState) -> dict:
     s = state.get("sentiment") or {}
     data = s.get("topics_raw") or {}
-    ins = _judge(last_question(state), {"话题分布": data, "词典覆盖率": s.get("coverage")})
+    cats = {k: category_of(k) for k in data}
+    multi = len(set(cats.values())) > 1
+    facts = {"话题分布": data, "词典覆盖率": s.get("coverage")}
+    if multi:
+        facts["品类"] = cats
+    ins = _judge(last_question(state), facts, CATEGORY_RULE if multi else "")
     return {"sentiment": {"topics": data,
                           "topics_finding": ins.finding,
                           "topics_numbers": ins.numbers}}
@@ -117,13 +127,14 @@ def compare(state: AnalysisState) -> dict:
     multi = len(groups) > 1          # 跨品类：均分不可横向比
 
     facts = {
-        "评分排序_从低到高": [k for k, _ in ranked],
         "按品类": by_cat,
-        "各自均分": {k: v.get("avg_rating") for k, v in ratings.items()},
         "评分结论": s.get("rating_finding", ""),
         "话题结论": s.get("topics_finding", ""),
         "话题数字": s.get("topics_numbers", []),
     }
+    if not multi:      # 跨品类时连全局排序/全局均分都不给模型，断掉横向比较的原料
+        facts["评分排序_从低到高"] = [k for k, _ in ranked]
+        facts["各自均分"] = {k: v.get("avg_rating") for k, v in ratings.items()}
     ins = _judge(last_question(state), facts, CONFLICT_RULE + (CATEGORY_RULE if multi else ""))
     return {"comparison": {
         # 跨品类时不给全局最差/最好：那两个值会被读成"谁更值得买"

@@ -56,12 +56,14 @@ def _brief(state: AnalysisState) -> str:
     if c:
         lines.append(f"- 综合结论：{c.get('finding', '')}")
         if c.get("cross_category"):
-            per = "；".join(f"{cat} {' -> '.join(v.get('从低到高') or [])}"
-                            for cat, v in (c.get("by_category") or {}).items())
-            lines.append(f"- 跨品类（均分不可横向比）：{per}")
+            parts = []
+            for cat, v in (c.get("by_category") or {}).items():
+                avgs = v.get("均分") or {}
+                parts.append(cat + " " + " -> ".join(f"{k} {avgs.get(k)}" for k in (v.get("从低到高") or [])))
+            lines.append("- 跨品类（只有组内排序，品类之间不可比）：" + "；".join(parts))
         else:
             lines.append(f"- 最差/最好：{c.get('worst')} / {c.get('best')}")
-        lines.append(f"- 均分：{c.get('avg_by_sku')}")
+            lines.append(f"- 均分：{c.get('avg_by_sku')}")
     return "\n".join(lines)
 
 
