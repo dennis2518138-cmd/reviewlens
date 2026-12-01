@@ -218,8 +218,12 @@ function renderReview(d) {
   els.asked.textContent = d.asked || "";
   els.draftRef.textContent = "共 " + (d.draft || "").length +
     " 字，已在上方「内容」区逐字显示，可直接滚动核对。";
-  els.best.textContent = d.best || "（无）";
-  els.worst.textContent = d.worst || "（无）";
+  if (d.cross_category) {
+    els.best.textContent = els.worst.textContent = "跨品类，不做优劣排序";
+  } else {
+    els.best.textContent = d.best || "（无）";
+    els.worst.textContent = d.worst || "（无）";
+  }
   els.round.textContent = "第 " + d.round + " / " + d.max_rounds + " 轮";
   els.review.hidden = false;
 }

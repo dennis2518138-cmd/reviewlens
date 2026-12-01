@@ -10,6 +10,12 @@ from app.state import AnalysisState, last_question
 ALL_IDS = ["TWS-P3", "TWS-X1", "TWS-M2", "OB-A6", "OB-B2", "OB-C9"]
 KNOWN_IDS = ", ".join(ALL_IDS)
 
+CATEGORY = {"TWS": "耳机", "OB": "电动牙刷"}
+
+
+def category_of(pid: str) -> str:
+    return CATEGORY.get(pid.split("-")[0], "其他")
+
 Worker = Literal["rating", "topic", "compare", "report"]
 
 WORKER_NODES = {"rating": "rating_analysis", "topic": "topic_analysis",

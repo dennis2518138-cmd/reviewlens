@@ -55,7 +55,13 @@ def _brief(state: AnalysisState) -> str:
             lines.append(f"- {label}失败：{s[key]}（报告里必须写明这个维度缺失，不许编造）")
     if c:
         lines.append(f"- 综合结论：{c.get('finding', '')}")
-        lines.append(f"- 最差/最好：{c.get('worst')} / {c.get('best')}；均分：{c.get('avg_by_sku')}")
+        if c.get("cross_category"):
+            per = "；".join(f"{cat} {' -> '.join(v.get('从低到高') or [])}"
+                            for cat, v in (c.get("by_category") or {}).items())
+            lines.append(f"- 跨品类（均分不可横向比）：{per}")
+        else:
+            lines.append(f"- 最差/最好：{c.get('worst')} / {c.get('best')}")
+        lines.append(f"- 均分：{c.get('avg_by_sku')}")
     return "\n".join(lines)
 
 

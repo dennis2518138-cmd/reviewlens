@@ -18,6 +18,8 @@ def human_review(state: AnalysisState) -> dict:
         "asked": last_question(state),
         "worst": info.get("worst"),
         "best": info.get("best"),
+        "cross_category": bool(info.get("cross_category")),
+        "by_category": info.get("by_category") or {},
         "round": rounds + 1,
         "max_rounds": MAX_REVIEW_ROUNDS,
     })

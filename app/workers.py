@@ -6,7 +6,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
 from app.config import get_llm
-from app.orchestrator import pick_ids
+from app.orchestrator import category_of, pick_ids
 from app.state import AnalysisState, last_question
 from app.tools import keyword_extract, sentiment_stats
 
@@ -91,6 +91,10 @@ def topic_subgraph():
 CONFLICT_RULE = ("口径规则：判断整体口碑以评分均分为准；话题均分只用于定位具体维度。"
                  "两个口径结论不一致时，必须分别说清各自得出什么，不许只挑一个讲。\n")
 
+CATEGORY_RULE = ("品类规则：不同品类的评分均分不可横向比较。SKU 分属多个品类时，"
+                 "禁止给跨品类的优劣或购买建议，只能分别说每个品类内部谁好谁差，"
+                 "并说明品类之间不可比。\n")
+
 
 def compare(state: AnalysisState) -> dict:
     s = state.get("sentiment") or {}
@@ -101,17 +105,32 @@ def compare(state: AnalysisState) -> dict:
             return {"sentiment": {"compare_error": "评分维度缺失，无法做跨口径对比"}}
         return {}
     ranked = sorted(ratings.items(), key=lambda kv: kv[1].get("avg_rating", 0))
+
+    groups: dict[str, list] = {}
+    for pid, v in ratings.items():
+        groups.setdefault(category_of(pid), []).append((pid, v))
+    by_cat = {}
+    for cat, items in groups.items():
+        items.sort(key=lambda kv: kv[1].get("avg_rating", 0))
+        by_cat[cat] = {"从低到高": [k for k, _ in items],
+                       "均分": {k: v.get("avg_rating") for k, v in items}}
+    multi = len(groups) > 1          # 跨品类：均分不可横向比
+
     facts = {
         "评分排序_从低到高": [k for k, _ in ranked],
+        "按品类": by_cat,
         "各自均分": {k: v.get("avg_rating") for k, v in ratings.items()},
         "评分结论": s.get("rating_finding", ""),
         "话题结论": s.get("topics_finding", ""),
         "话题数字": s.get("topics_numbers", []),
     }
-    ins = _judge(last_question(state), facts, CONFLICT_RULE)
+    ins = _judge(last_question(state), facts, CONFLICT_RULE + (CATEGORY_RULE if multi else ""))
     return {"comparison": {
-        "worst": ranked[0][0] if ranked else None,
-        "best": ranked[-1][0] if ranked else None,
+        # 跨品类时不给全局最差/最好：那两个值会被读成"谁更值得买"
+        "worst": None if multi else (ranked[0][0] if ranked else None),
+        "best": None if multi else (ranked[-1][0] if ranked else None),
+        "cross_category": multi,
+        "by_category": by_cat if multi else {},
         "avg_by_sku": {k: v.get("avg_rating") for k, v in ratings.items()},
         "finding": ins.finding,
         "numbers": ins.numbers,
