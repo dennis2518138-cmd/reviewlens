@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import json
+from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -10,11 +13,22 @@ from app.state import AnalysisState, last_question
 ALL_IDS = ["TWS-P3", "TWS-X1", "TWS-M2", "OB-A6", "OB-B2", "OB-C9"]
 KNOWN_IDS = ", ".join(ALL_IDS)
 
-CATEGORY = {"TWS": "耳机", "OB": "电动牙刷"}
+PREFIX_CATEGORY = {"TWS": "耳机", "OB": "电动牙刷"}
+CATALOG_FILE = Path(__file__).resolve().parents[1] / "data" / "catalog.json"
+
+
+@lru_cache(maxsize=1)
+def catalog() -> dict[str, str]:
+    """product_id → 品类，由 scripts/build_index.py 从评论数据里生成。"""
+    try:
+        return json.loads(CATALOG_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
 
 
 def category_of(pid: str) -> str:
-    return CATEGORY.get(pid.split("-")[0], "其他")
+    # 先查数据里的品类；查不到再退回 ID 前缀，最后才是"其他"
+    return catalog().get(pid) or PREFIX_CATEGORY.get(pid.split("-")[0], "其他")
 
 Worker = Literal["rating", "topic", "compare", "report"]
 
