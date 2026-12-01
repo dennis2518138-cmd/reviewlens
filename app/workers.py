@@ -96,7 +96,9 @@ def compare(state: AnalysisState) -> dict:
     s = state.get("sentiment") or {}
     ratings = s.get("rating") or {}
     if not ratings:
-
+        planned = state.get("plan") or []
+        if "rating" in planned or s.get("rating_error"):
+            return {"sentiment": {"compare_error": "评分维度缺失，无法做跨口径对比"}}
         return {}
     ranked = sorted(ratings.items(), key=lambda kv: kv[1].get("avg_rating", 0))
     facts = {
@@ -118,9 +120,13 @@ def compare(state: AnalysisState) -> dict:
 
 # ---------- 挂到父图：只回传白名单里的键 ----------
 
-def attach(subgraph, visible: tuple[str, ...]):
+def attach(subgraph, visible: tuple[str, ...], error_key: str = "analysis"):
 
     def node(state: AnalysisState) -> dict:
-        out = subgraph.invoke(state)
+        try:
+            out = subgraph.invoke(state)
+        except Exception as e:              # 单个维度失败不许拖垮整条链
+            msg = f"{type(e).__name__}: {str(e)[:120]}"
+            return {"sentiment": {f"{error_key}_error": msg}}
         return {k: out[k] for k in visible if k in out}
     return node
